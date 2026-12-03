@@ -365,17 +365,19 @@ prestamos-soporte-isep-v2/
 
 ### Usuarios
 ```csv
-mail,nombre,apellido,dni,area_equipo,rol
+mail,nombre,apellido,dni,area,rol
 juan.perez@isep.edu.ar,Juan,Pérez,12345678,Administración,usuario
 carlos.it@isep.edu.ar,Carlos,García,23456789,Soporte IT,soporte_it
 ```
+*(También se acepta `area_equipo` como alias de `area`; si el área no existe se crea automáticamente).*
 
-### Insumos
+### Recursos / Inventario
 ```csv
-tipologia,nombre,descripcion,numero_serie,observaciones
-Notebook,Lenovo ThinkPad T14,Intel i5 8GB RAM,LNV-001,
-Mouse,Logitech M185,Inalámbrico,,
+categoria,tipo,condicion,fabricante,modelo,serie,lbl_activo,ubicacion,notas
+Notebook,Activo,Entregable,Lenovo,ThinkPad T14,LNV-001,ACT-NB-001,Depósito Central,Intel i5 8GB RAM
+Mouse,Accesorio,Entregable,Logitech,M185,,ACT-MS-001,Depósito Central,Inalámbrico
 ```
+*(Solo `categoria` es obligatoria; `condicion` por defecto es `Entregable`. También se aceptan los alias heredados `tipologia`, `nombre`, `numero_serie`, `descripcion` y `observaciones`).*
 
 ---
 

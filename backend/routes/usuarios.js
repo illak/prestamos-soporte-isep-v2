@@ -179,18 +179,28 @@ router.post('/import', upload.single('file'), (req, res) => {
       const linea = i + 2;
       const reg = registros[i];
 
+      const rolNormalizado = (reg.rol || 'usuario').trim().toLowerCase();
+
       if (!reg.mail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reg.mail)) { errores.push({ linea, error: 'Email inválido', datos: reg }); continue; }
       if (!reg.nombre || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(reg.nombre)) { errores.push({ linea, error: 'Nombre inválido', datos: reg }); continue; }
       if (!reg.apellido || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(reg.apellido)) { errores.push({ linea, error: 'Apellido inválido', datos: reg }); continue; }
       if (!reg.dni || !/^\d+$/.test(reg.dni)) { errores.push({ linea, error: 'DNI inválido', datos: reg }); continue; }
-      if (!reg.rol || !['usuario', 'soporte_it'].includes(reg.rol)) { errores.push({ linea, error: 'Rol inválido', datos: reg }); continue; }
+      if (!['usuario', 'soporte_it'].includes(rolNormalizado)) { errores.push({ linea, error: 'Rol inválido (use usuario o soporte_it)', datos: reg }); continue; }
 
-      // Buscar id_area por desc si viene el campo area
+      // Buscar o crear id_area por desc (acepta "area" o alias heredado "area_equipo")
       let idArea = null;
-      if (reg.area) {
-        const area = db.prepare('SELECT id FROM areas WHERE LOWER(desc) = LOWER(?)').get(reg.area);
-        if (!area) { errores.push({ linea, error: `Área "${reg.area}" no encontrada`, datos: reg }); continue; }
-        idArea = area.id;
+      const areaNombre = (reg.area || reg.area_equipo || '').trim();
+      if (areaNombre) {
+        const area = db.prepare('SELECT id, activo FROM areas WHERE LOWER(desc) = LOWER(?)').get(areaNombre);
+        if (area) {
+          if (!area.activo) {
+            db.prepare('UPDATE areas SET activo = 1 WHERE id = ?').run(area.id);
+          }
+          idArea = area.id;
+        } else {
+          const areaRes = db.prepare('INSERT INTO areas (desc, activo) VALUES (?, 1)').run(areaNombre);
+          idArea = areaRes.lastInsertRowid;
+        }
       }
 
       const existeMail = db.prepare('SELECT id FROM usuarios WHERE mail = ?').get(reg.mail);
@@ -201,10 +211,15 @@ router.post('/import', upload.single('file'), (req, res) => {
           return res.status(400).json({ success: false, error: 'Importación cancelada por duplicados', detalle: { linea, mail: reg.mail, dni: reg.dni } });
         } else if (modoConflicto === 'saltar') {
           saltados.push({ linea, motivo: existeMail ? 'Email duplicado' : 'DNI duplicado', datos: reg }); continue;
-        } else if (modoConflicto === 'actualizar' && existeMail) {
+        } else if (modoConflicto === 'actualizar') {
+          if (existeMail && existeDni && existeMail.id !== existeDni.id) {
+            errores.push({ linea, error: 'Conflicto: el email y el DNI pertenecen a usuarios distintos', datos: reg });
+            continue;
+          }
+          const targetId = existeMail ? existeMail.id : existeDni.id;
           try {
-            db.prepare('UPDATE usuarios SET nombre = ?, apellido = ?, dni = ?, id_area = ?, rol = ?, fecha_modificacion = CURRENT_TIMESTAMP WHERE mail = ?')
-              .run(reg.nombre, reg.apellido, reg.dni, idArea, reg.rol, reg.mail);
+            db.prepare('UPDATE usuarios SET mail = ?, nombre = ?, apellido = ?, dni = ?, id_area = ?, rol = ?, fecha_modificacion = CURRENT_TIMESTAMP WHERE id = ?')
+              .run(reg.mail, reg.nombre, reg.apellido, reg.dni, idArea, rolNormalizado, targetId);
             procesados.push({ linea, accion: 'actualizado', datos: reg }); continue;
           } catch (err) { errores.push({ linea, error: err.message, datos: reg }); continue; }
         }
@@ -212,7 +227,7 @@ router.post('/import', upload.single('file'), (req, res) => {
 
       try {
         db.prepare('INSERT INTO usuarios (mail, nombre, apellido, dni, id_area, rol) VALUES (?, ?, ?, ?, ?, ?)')
-          .run(reg.mail, reg.nombre, reg.apellido, reg.dni, idArea, reg.rol);
+          .run(reg.mail, reg.nombre, reg.apellido, reg.dni, idArea, rolNormalizado);
         procesados.push({ linea, accion: 'creado', datos: reg });
       } catch (err) { errores.push({ linea, error: err.message, datos: reg }); }
     }

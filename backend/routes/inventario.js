@@ -390,22 +390,56 @@ router.post('/import', upload.single('file'), (req, res) => {
       const linea = i + 2;
       const reg = registros[i];
 
-      if (!reg.categoria) { errores.push({ linea, error: 'Categoría requerida', datos: reg }); continue; }
+      const categoriaNombre = (reg.categoria || reg.tipologia || '').trim();
+      if (!categoriaNombre) { errores.push({ linea, error: 'Categoría requerida', datos: reg }); continue; }
 
-      const cat = db.prepare('SELECT id FROM categorias WHERE desc = ? AND activo = 1').get(reg.categoria);
-      if (!cat) { errores.push({ linea, error: `Categoría "${reg.categoria}" no encontrada`, datos: reg }); continue; }
+      const cat = db.prepare('SELECT id FROM categorias WHERE LOWER(desc) = LOWER(?) AND activo = 1').get(categoriaNombre);
+      if (!cat) { errores.push({ linea, error: `Categoría "${categoriaNombre}" no encontrada`, datos: reg }); continue; }
 
-      if (reg.serie) {
-        const existeSerie = db.prepare('SELECT id FROM inventario WHERE serie = ?').get(reg.serie);
+      let idTipo = null;
+      const tipoNombre = (reg.tipo || '').trim();
+      if (tipoNombre) {
+        const tipoRow = db.prepare('SELECT id FROM tipos WHERE LOWER(desc) = LOWER(?) AND activo = 1').get(tipoNombre);
+        if (!tipoRow) { errores.push({ linea, error: `Tipo "${tipoNombre}" no encontrado`, datos: reg }); continue; }
+        idTipo = tipoRow.id;
+      }
+
+      let condicionNormalizada = 'Entregable';
+      if (reg.condicion && reg.condicion.trim()) {
+        const condLower = reg.condicion.trim().toLowerCase();
+        if (condLower === 'entregable') condicionNormalizada = 'Entregable';
+        else if (condLower === 'asignable') condicionNormalizada = 'Asignable';
+        else { errores.push({ linea, error: `Condición "${reg.condicion}" inválida (use Entregable o Asignable)`, datos: reg }); continue; }
+      }
+
+      let idUbicacion = null;
+      const ubicacionNombre = (reg.ubicacion || '').trim();
+      if (ubicacionNombre) {
+        const ubRow = db.prepare('SELECT id FROM ubicaciones WHERE LOWER(desc) = LOWER(?) AND activo = 1').get(ubicacionNombre);
+        if (!ubRow) { errores.push({ linea, error: `Ubicación "${ubicacionNombre}" no encontrada`, datos: reg }); continue; }
+        idUbicacion = ubRow.id;
+      }
+
+      const fabricanteVal = reg.fabricante?.trim() || null;
+      const modeloVal = (reg.modelo || reg.nombre || '').trim() || null;
+      const serieVal = (reg.serie || reg.numero_serie || '').trim() || null;
+      const lblActivoVal = reg.lbl_activo?.trim() || null;
+      const notasVal = (reg.notas || [reg.descripcion, reg.observaciones].map(v => v?.trim()).filter(Boolean).join(' | ')).trim() || null;
+
+      if (serieVal) {
+        const existeSerie = db.prepare('SELECT id FROM inventario WHERE serie = ?').get(serieVal);
         if (existeSerie) {
           if (modoConflicto === 'cancelar') {
-            return res.status(400).json({ success: false, error: 'Importación cancelada por serie duplicada', detalle: { linea, serie: reg.serie } });
+            return res.status(400).json({ success: false, error: 'Importación cancelada por serie duplicada', detalle: { linea, serie: serieVal } });
           } else if (modoConflicto === 'saltar') {
             saltados.push({ linea, motivo: 'Serie duplicada', datos: reg }); continue;
           } else if (modoConflicto === 'actualizar') {
             try {
-              db.prepare('UPDATE inventario SET id_categoria = ?, fabricante = ?, modelo = ?, notas = ?, fecha_modificacion = CURRENT_TIMESTAMP WHERE serie = ?')
-                .run(cat.id, reg.fabricante || null, reg.modelo || null, reg.notas || null, reg.serie);
+              db.prepare(`
+                UPDATE inventario
+                SET id_categoria = ?, id_tipo = ?, condicion = ?, fabricante = ?, modelo = ?, lbl_activo = ?, id_ubicacion = ?, notas = ?, fecha_modificacion = CURRENT_TIMESTAMP
+                WHERE serie = ?
+              `).run(cat.id, idTipo, condicionNormalizada, fabricanteVal, modeloVal, lblActivoVal, idUbicacion, notasVal, serieVal);
               procesados.push({ linea, accion: 'actualizado', datos: reg }); continue;
             } catch (err) { errores.push({ linea, error: err.message, datos: reg }); continue; }
           }
@@ -414,8 +448,10 @@ router.post('/import', upload.single('file'), (req, res) => {
 
       const estadoDispId = getEstadoId(db, 'Disponible');
       try {
-        db.prepare('INSERT INTO inventario (id_categoria, condicion, fabricante, modelo, serie, lbl_activo, id_estado, notas) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-          .run(cat.id, reg.condicion || 'Entregable', reg.fabricante || null, reg.modelo || null, reg.serie || null, reg.lbl_activo || null, estadoDispId, reg.notas || null);
+        db.prepare(`
+          INSERT INTO inventario (id_categoria, id_tipo, condicion, fabricante, modelo, serie, lbl_activo, id_estado, id_ubicacion, notas)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(cat.id, idTipo, condicionNormalizada, fabricanteVal, modeloVal, serieVal, lblActivoVal, estadoDispId, idUbicacion, notasVal);
         procesados.push({ linea, accion: 'creado', datos: reg });
       } catch (err) { errores.push({ linea, error: err.message, datos: reg }); }
     }
