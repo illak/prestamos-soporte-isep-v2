@@ -236,10 +236,49 @@ export const ubicacionesApi = {
   delete: (id) => fetchApi(`/ubicaciones/${id}`, { method: 'DELETE' }),
 };
 
+// TOTEM
+export const totemApi = {
+  getConfig: () => fetchApi('/totem/config'),
+
+  updateConfig: (data) => fetchApi('/totem/config', {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  }),
+
+  lookup: (code) => fetchApi(`/totem/lookup?code=${encodeURIComponent(code)}`),
+
+  getUsuarioByDni: (dni) => fetchApi(`/totem/usuarios/dni/${encodeURIComponent(dni)}`),
+
+  buscarUsuarios: (params = {}) => {
+    const queryString = buildQuery(params);
+    return fetchApi(`/totem/usuarios/buscar${queryString ? `?${queryString}` : ''}`);
+  },
+
+  getAreas: () => fetchApi('/totem/areas'),
+
+  getSoporteIt: () => fetchApi('/totem/soporte-it'),
+
+  prestar: (data) => fetchApi('/totem/prestar', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+
+  devolver: (prestamoId, data = {}) => fetchApi(`/totem/devolver/${prestamoId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  }),
+
+  simulateScan: (code, source = 'admin-simulador') => fetchApi('/totem/scan', {
+    method: 'POST',
+    body: JSON.stringify({ code, source }),
+  }),
+};
+
 export default {
   usuarios: usuariosApi,
   insumos: insumosApi,
   prestamos: prestamosApi,
   dashboard: dashboardApi,
   tipologias: tipologiasApi,
+  totem: totemApi,
 };

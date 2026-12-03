@@ -3,12 +3,13 @@
  * Ejecutar: node seed.js
  */
 
-const { getDb, initialize } = require('./database');
+const { getDb, initialize, ensureTotemConfig } = require('./database');
 
 function seed() {
   const db = getDb();
 
   // Limpiar tablas
+  db.exec('DELETE FROM totem_config');
   db.exec('DELETE FROM prestamos');
   db.exec('DELETE FROM inventario');
   db.exec('DELETE FROM usuarios');
@@ -173,6 +174,9 @@ function seed() {
   // Estados especiales
   updateInvEstado.run(ESTADO_REPARACION, 5);
   updateInvEstado.run(ESTADO_DANADO, 10);
+
+  // Asegurar configuración inicial del tótem
+  ensureTotemConfig(db);
 
   console.log('\n¡Base de datos poblada exitosamente!');
   console.log(`  - ${usuariosIt.length} usuarios Soporte IT`);

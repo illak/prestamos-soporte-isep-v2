@@ -11,7 +11,8 @@ import {
   Moon,
   Sun,
   Tag,
-  MapPin
+  MapPin,
+  QrCode
 } from 'lucide-react';
 import { dashboardApi } from '../../services/api';
 
@@ -23,6 +24,7 @@ const navigation = [
   { name: 'Áreas', href: '/areas', icon: Users },
   { name: 'Ubicaciones', href: '/ubicaciones', icon: MapPin },
   { name: 'Préstamos', href: '/prestamos', icon: ClipboardList },
+  { name: 'Tótem', href: '/totem-config', icon: QrCode },
 ];
 
 export default function Layout({ children }) {

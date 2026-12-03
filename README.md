@@ -2,7 +2,7 @@
 
 **ISEP - Instituto Superior de Estudios Pedagógicos, Córdoba, Argentina**
 
-Sistema web para gestionar préstamos de equipos informáticos (notebooks, periféricos, etc.) con control de devoluciones, alertas visuales, estadísticas y **bot de Telegram** para gestión remota.
+Sistema web para gestionar préstamos de equipos informáticos (notebooks, periféricos, etc.) con control de devoluciones, alertas visuales, estadísticas, **bot de Telegram** para gestión remota y **modo Tótem Táctil** con lector QR/barras USB.
 
 ## Características Principales
 
@@ -29,6 +29,17 @@ Sistema web para gestionar préstamos de equipos informáticos (notebooks, perif
 - **Tema Oscuro/Claro**: Toggle de tema con preferencia guardada (oscuro por defecto)
 - **Branding ISEP**: Logo del instituto en el encabezado
 
+### Tótem Táctil y Escáner QR/Barras USB
+- **Vista Kiosko (`/totem`)**: Interfaz fullscreen táctil (portrait/landscape) en modo oscuro neón verde/pixel pensada para pantallas táctiles tipo cajero ATM.
+- **Escucha Híbrida de Escáner USB**:
+  - Escucha global **USB HID** (emulación de teclado + Enter) en `/totem`.
+  - Stream en tiempo real **Server-Sent Events (SSE)** (`GET /api/totem/events`) alimentado por `POST /api/totem/scan`.
+  - Servicio opcional `scanner-daemon/` en Node.js puro para lectores USB Serial (`/dev/ttyACM0`) o `evdev` (`/dev/input/...`) sin depender del foco del navegador.
+- **Generación e Impresión de Etiquetas QR**: Desde **Inventario**, cada equipo cuenta con su QR descargable en PNG o imprimible en planilla (resolución flexible por `lbl_activo`, `serie`, `ISEP-INV:<id>` o URL directa).
+- **Configuración del Tótem (`/totem-config`)**:
+  - Activación/desactivación de **asignación automática de Responsable IT** (cuando está activa agiliza el retiro con un usuario IT configurable, ej. `Tótem Autoservicio`; cuando está desactivada exige seleccionar un técnico `soporte_it` en pantalla).
+  - Ajuste de tiempo de inactividad, búsqueda por nombre/área y simulador de escaneo USB.
+
 ### Bot de Telegram
 - Gestión completa de préstamos desde Telegram
 - Menú interactivo con botones inline
@@ -40,10 +51,11 @@ Sistema web para gestionar préstamos de equipos informáticos (notebooks, perif
 
 ## Stack Tecnológico
 
-- **Frontend**: React 18 + Tailwind CSS + Recharts
-- **Backend**: Node.js + Express
+- **Frontend**: React 18 + Tailwind CSS + Recharts + `qrcode`
+- **Backend**: Node.js + Express + Server-Sent Events (SSE)
 - **Base de datos**: SQLite (better-sqlite3)
 - **Bot**: node-telegram-bot-api
+- **Escáner USB (opcional)**: Daemon Node.js (`scanner-daemon/`, modos Serial / `evdev` / `stdin`)
 - **Containerización**: Docker + Docker Compose
 
 ---
@@ -65,7 +77,9 @@ cp .env.example .env
 docker compose up --build
 
 # Acceder a la aplicación
-# http://localhost:3000
+# Panel admin:       http://localhost:3000
+# Vista Tótem:       http://localhost:3000/totem
+# Config. del Tótem: http://localhost:3000/totem-config
 ```
 
 ### Opción 2: Desarrollo Local
@@ -85,6 +99,10 @@ npm run dev
 # Bot de Telegram (en otra terminal, opcional)
 cd backend
 npm run bot:dev
+
+# Daemon de escáner USB (en otra terminal, opcional para puerto serie / evdev)
+cd scanner-daemon
+SCANNER_MODE=serial SCANNER_DEVICE=/dev/ttyACM0 node index.js
 ```
 
 ---
@@ -169,6 +187,50 @@ npm run bot:dev
 
 ---
 
+## Tótem Táctil y Escáner QR/Barras USB
+
+Interfaz fullscreen estilo cyberpunk/neón verde/pixel (`/totem`) optimizada para pantallas táctiles tipo cajero ATM (orientación vertical u horizontal), con escucha permanente del lector USB.
+
+### Flujos de Uso en el Tótem
+
+1. **Escaneo automático → Ficha técnica**: Al escanear un código QR o de barras (por lector USB HID, daemon USB o ingreso manual en pantalla), el tótem muestra automáticamente la ficha del equipo y su estado actual.
+2. **Préstamo (si el equipo está `Disponible` y es `Entregable`)**:
+   - Identificación mediante **teclado numérico táctil de DNI** o **búsqueda por nombre, apellido y área** (con teclado QWERTY táctil en pantalla).
+   - Selección de responsable IT automática o manual según la configuración del tótem.
+   - Observaciones rápidas táctiles (`Sin observaciones`, `Con mouse` o `Nota manual`) y confirmación.
+3. **Devolución (si el equipo está `En préstamo`)**:
+   - La ficha muestra persona asignada, DNI, área, fecha y hora de retiro, días transcurridos, responsable IT y observaciones.
+   - Confirmación en 1-2 toques con chips rápidos de estado de recepción (`Devuelto en buen estado`, `Falta cargador / accesorio`, `Presenta daño o falla`, `Sin observaciones` o nota manual).
+
+### Generación e Impresión de Etiquetas QR
+
+- Desde **Inventario** (`/insumos`), cada equipo tiene un botón de **QR** para visualizar, descargar en PNG o imprimir su etiqueta.
+- El botón **Imprimir QRs** permite generar e imprimir una planilla en lote con fondo blanco listo para etiquetado.
+- El valor codificado y la resolución en `/api/totem/lookup` soportan de forma flexible:
+  1. URL directa (`/totem/item/:code` o `?code=...`)
+  2. Prefijo `ISEP-INV:<id>` o `ISEP:<id>`
+  3. Etiqueta de activo (`lbl_activo`)
+  4. Número de serie (`serie`)
+  5. ID numérico de inventario (`id`)
+
+### Configuración del Tótem (`/totem-config`)
+
+- **Asignación automática de Responsable IT**: permite activar o desactivar la asignación automática (`Tótem Autoservicio` u otro usuario `soporte_it` configurable) para agilizar retiros o exigir selección manual del técnico en pantalla.
+- **Tiempo de inactividad**: configurable entre 15 y 600 segundos para retornar automáticamente a la pantalla de espera.
+- **Búsqueda por nombre/área**: habilita o deshabilita la pestaña de búsqueda alfabética junto al teclado numérico de DNI.
+- **Simulador de Escaneo USB**: envía un evento `POST /api/totem/scan` para probar la apertura automática en `/totem` sin lector físico.
+
+### Modos de Lectura USB y Modo Kiosko
+
+- **Escucha Híbrida**: `/totem` escucha globalmente lecturas **USB HID** (emulación de teclado + Enter sin requerir foco en un input) y permanece conectado por **Server-Sent Events** (`GET /api/totem/events`) para recibir escaneos de `scanner-daemon/` o del simulador.
+- **Daemon USB opcional**: revisá [scanner-daemon/README.md](scanner-daemon/README.md) para configurar lectores por puerto serie (`/dev/ttyACM0`), `evdev` (`/dev/input/by-id/...`), reglas `udev` y servicio `systemd`.
+- **Arranque de Chromium en modo Kiosko**:
+  ```bash
+  chromium --kiosk --noerrdialogs --disable-infobars --overscroll-history-navigation=0 http://localhost:3000/totem
+  ```
+
+---
+
 ## Estructura del Proyecto
 
 ```
@@ -182,6 +244,7 @@ prestamos-soporte-isep-v2/
 │   │   ├── insumos.js      # API de insumos
 │   │   ├── prestamos.js    # API de préstamos
 │   │   ├── tipologias.js   # API de tipologías
+│   │   ├── totem.js        # API del tótem y hub SSE
 │   │   └── dashboard.js    # API de métricas
 │   ├── bot/
 │   │   ├── index.js        # Punto de entrada bot
@@ -194,11 +257,19 @@ prestamos-soporte-isep-v2/
 │       └── helpers.js      # Funciones auxiliares
 ├── frontend/
 │   ├── src/
-│   │   ├── components/     # Componentes React
-│   │   ├── pages/          # Páginas principales
+│   │   ├── components/
+│   │   │   ├── insumos/    # Formularios, QR individual y planilla QR
+│   │   │   └── totem/      # Vistas táctiles y teclados del tótem
+│   │   ├── hooks/          # useScannerListener (HID + SSE)
+│   │   ├── pages/          # Páginas principales (incluye TotemPage y TotemConfigPage)
 │   │   ├── services/       # Llamadas a API
-│   │   └── utils/          # Funciones auxiliares
+│   │   ├── styles/         # totem.css (tema cyberpunk/neón/pixel)
+│   │   └── utils/          # Funciones auxiliares, qrHelper y totemSound
 │   └── ...
+├── scanner-daemon/         # Daemon Node.js opcional (Serial / evdev / stdin)
+│   ├── index.js
+│   ├── totem-scanner.service
+│   └── README.md
 ├── Dockerfile              # Imagen app principal
 ├── Dockerfile.bot          # Imagen bot Telegram
 ├── docker-compose.yml
@@ -258,6 +329,17 @@ prestamos-soporte-isep-v2/
 | observaciones_prestamo | TEXT | Notas del préstamo |
 | observaciones_devolucion | TEXT | Notas de devolución |
 
+### Tabla: totem_config
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| id | INTEGER | PK fija (`id = 1`) |
+| auto_responsable_it | INTEGER | `1` asigna responsable IT automático; `0` exige selección manual |
+| default_responsable_it_id | INTEGER | FK a `usuarios` (rol `soporte_it`) usado en modo automático |
+| inactividad_segundos | INTEGER | Segundos antes de reiniciar el tótem a espera (default `60`) |
+| permitir_busqueda_nombre | INTEGER | `1` habilita pestaña de búsqueda por nombre/área además del DNI |
+| fecha_modificacion | DATETIME | Última modificación |
+
 ---
 
 ## Variables de Entorno
@@ -271,6 +353,11 @@ prestamos-soporte-isep-v2/
 | `TELEGRAM_ALERT_CHANNEL_ID` | Canal para alertas | `-1001234567890` |
 | `API_BASE_URL` | URL de la API (para bot) | `http://app:3000/api` |
 | `DIAS_CRITICOS` | Días para alerta crítica | `3` |
+| `TOTEM_SCANNER_SECRET` | Token opcional (`X-Totem-Token`) para autenticar `POST /api/totem/scan` | `mi-secreto-totem` |
+| `API_URL` | URL base de la API para `scanner-daemon` | `http://localhost:3000/api` |
+| `SCANNER_MODE` | Modo del daemon USB (`serial`, `evdev` o `stdin`) | `serial` |
+| `SCANNER_DEVICE` | Ruta del dispositivo USB en Linux | `/dev/ttyACM0` |
+| `DEBOUNCE_MS` | Ventana anti-duplicado de escaneos en milisegundos | `1500` |
 
 ---
 
@@ -361,6 +448,19 @@ Los préstamos activos muestran alertas visuales según los días transcurridos:
 - `GET /api/dashboard/graficos` - Datos para gráficos
 - `GET /api/dashboard/prestamos-criticos` - Préstamos críticos (4+ días)
 - `GET /api/dashboard/prestamos-antiguos` - Top préstamos más antiguos
+
+### Tótem Táctil y Escáner
+- `GET /api/totem/events` - Stream SSE para lecturas en tiempo real
+- `POST /api/totem/scan` - Emitir lectura de escáner USB/simulador
+- `GET /api/totem/lookup?code=...` - Buscar equipo por código/serie/etiqueta/ID
+- `GET /api/totem/usuarios/dni/:dni` - Buscar usuario activo por DNI
+- `GET /api/totem/usuarios/buscar` - Buscar usuarios por nombre, apellido, DNI o área
+- `GET /api/totem/areas` - Listar áreas activas
+- `GET /api/totem/soporte-it` - Listar responsables IT activos
+- `POST /api/totem/prestar` - Registrar préstamo desde tótem
+- `PUT /api/totem/devolver/:prestamoId` - Registrar devolución desde tótem
+- `GET /api/totem/config` - Obtener configuración del tótem
+- `PUT /api/totem/config` - Actualizar configuración del tótem
 
 ---
 

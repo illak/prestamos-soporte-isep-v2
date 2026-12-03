@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-toastify';
-import { Plus, Upload, Download, RefreshCw, History, ArrowUpRight, ArrowDownLeft, Edit } from 'lucide-react';
+import { Plus, Upload, Download, RefreshCw, History, ArrowUpRight, ArrowDownLeft, Edit, QrCode, Printer } from 'lucide-react';
 import { insumosApi } from '../services/api';
 import Table, { Pagination } from '../components/common/Table';
 import SearchInput from '../components/common/SearchInput';
@@ -12,6 +12,8 @@ import PrestarModal from '../components/insumos/PrestarModal';
 import DevolverModal from '../components/insumos/DevolverModal';
 import HistorialModal from '../components/insumos/HistorialModal';
 import AsignarModal from '../components/insumos/AsignarModal';
+import QrModal from '../components/insumos/QrModal';
+import QrBatchPrintModal from '../components/insumos/QrBatchPrintModal';
 
 export default function InsumosPage() {
   const [insumos, setInsumos] = useState([]);
@@ -35,6 +37,8 @@ export default function InsumosPage() {
   const [devolverInsumo, setDevolverInsumo] = useState(null);
   const [historialInsumo, setHistorialInsumo] = useState(null);
   const [asignarInsumo, setAsignarInsumo] = useState(null);
+  const [qrInsumo, setQrInsumo] = useState(null);
+  const [showQrBatch, setShowQrBatch] = useState(false);
   const [liberandoId, setLiberandoId] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState({ show: false, insumo: null });
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -291,6 +295,13 @@ export default function InsumosPage() {
             </div>
           )}
           <button
+            onClick={() => setQrInsumo(row)}
+            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/30 rounded"
+            title="Ver / Imprimir QR"
+          >
+            <QrCode className="w-4 h-4" />
+          </button>
+          <button
             onClick={() => setHistorialInsumo(row)}
             className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
             title="Ver historial"
@@ -355,6 +366,14 @@ export default function InsumosPage() {
               title="Refrescar"
             >
               <RefreshCw className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setShowQrBatch(true)}
+              className="btn btn-outline"
+              title="Imprimir planilla de etiquetas QR"
+            >
+              <Printer className="w-4 h-4 mr-2" />
+              Imprimir QRs
             </button>
             <button
               onClick={() => setShowImport(true)}
@@ -483,6 +502,24 @@ export default function InsumosPage() {
           isOpen={!!historialInsumo}
           onClose={() => setHistorialInsumo(null)}
           insumo={historialInsumo}
+        />
+      )}
+
+      {/* QR Modal */}
+      {qrInsumo && (
+        <QrModal
+          isOpen={!!qrInsumo}
+          onClose={() => setQrInsumo(null)}
+          insumo={qrInsumo}
+        />
+      )}
+
+      {/* QR Batch Print Modal */}
+      {showQrBatch && (
+        <QrBatchPrintModal
+          isOpen={showQrBatch}
+          onClose={() => setShowQrBatch(false)}
+          insumos={insumos}
         />
       )}
 

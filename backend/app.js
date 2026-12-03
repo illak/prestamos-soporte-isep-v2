@@ -12,6 +12,7 @@ const areasRoutes = require('./routes/areas');
 const tiposRoutes = require('./routes/tipos');
 const estadosRoutes = require('./routes/estados');
 const ubicacionesRoutes = require('./routes/ubicaciones');
+const totemRoutes = require('./routes/totem');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -30,6 +31,7 @@ app.use('/api/areas', areasRoutes);
 app.use('/api/tipos', tiposRoutes);
 app.use('/api/estados', estadosRoutes);
 app.use('/api/ubicaciones', ubicacionesRoutes);
+app.use('/api/totem', totemRoutes);
 
 // Serve static files from React build in production
 app.use(express.static(path.join(__dirname, 'public')));

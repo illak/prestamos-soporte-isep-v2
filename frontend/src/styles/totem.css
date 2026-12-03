@@ -1,0 +1,306 @@
+/* ==========================================================================
+   ISEP TÓTEM CYBERPUNK / NEÓN VERDE / PIXEL THEME
+   Estrictamente encapsulado bajo .totem-root para no afectar el panel admin.
+   ========================================================================== */
+
+.totem-root {
+  --t-bg: #040a07;
+  --t-bg-panel: #08140e;
+  --t-bg-elevated: #0c1e15;
+  --t-green: #00ff66;
+  --t-green-mid: #22c55e;
+  --t-emerald: #10b981;
+  --t-green-dim: rgba(0, 255, 102, 0.16);
+  --t-amber: #ffb000;
+  --t-amber-dim: rgba(255, 176, 0, 0.16);
+  --t-red: #ff3366;
+  --t-red-dim: rgba(255, 51, 102, 0.16);
+  --t-cyan: #22d3ee;
+  --t-text: #e6fff0;
+  --t-text-muted: #7cb897;
+
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--t-bg);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(0, 255, 102, 0.11), transparent 55%),
+    linear-gradient(rgba(0, 255, 102, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 102, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  color: var(--t-text);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+/* Scanlines CRT sutiles */
+.totem-root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 255, 102, 0.03) 3px,
+    rgba(0, 0, 0, 0.14) 4px
+  );
+  opacity: 0.55;
+}
+
+.totem-pixel {
+  font-family: 'Silkscreen', 'Press Start 2P', 'JetBrains Mono', monospace;
+  letter-spacing: 0.04em;
+}
+
+.totem-pixel-title {
+  font-family: 'Press Start 2P', 'Silkscreen', 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
+}
+
+.totem-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Paneles HUD pixelados con esquinas destacadas */
+.totem-panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(10, 26, 18, 0.96) 0%, rgba(5, 13, 9, 0.98) 100%);
+  border: 2px solid rgba(0, 255, 102, 0.45);
+  box-shadow:
+    0 0 0 2px #030805,
+    0 0 24px rgba(0, 255, 102, 0.12),
+    inset 0 0 18px rgba(0, 255, 102, 0.05);
+  border-radius: 4px;
+}
+
+.totem-panel-amber {
+  border-color: rgba(255, 176, 0, 0.65);
+  box-shadow:
+    0 0 0 2px #030805,
+    0 0 26px rgba(255, 176, 0, 0.16),
+    inset 0 0 18px rgba(255, 176, 0, 0.06);
+}
+
+.totem-panel-red {
+  border-color: rgba(255, 51, 102, 0.65);
+  box-shadow:
+    0 0 0 2px #030805,
+    0 0 26px rgba(255, 51, 102, 0.16),
+    inset 0 0 18px rgba(255, 51, 102, 0.06);
+}
+
+.totem-hud-corners::before,
+.totem-hud-corners::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.totem-hud-corners::before {
+  top: -2px;
+  left: -2px;
+  border-top: 4px solid var(--t-green);
+  border-left: 4px solid var(--t-green);
+}
+
+.totem-hud-corners::after {
+  bottom: -2px;
+  right: -2px;
+  border-bottom: 4px solid var(--t-green);
+  border-right: 4px solid var(--t-green);
+}
+
+/* Botones táctiles grandes estilo cajero / arcade */
+.totem-btn {
+  touch-action: manipulation;
+  min-height: 64px;
+  border-radius: 4px;
+  border: 2px solid currentColor;
+  font-family: 'Silkscreen', 'JetBrains Mono', monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.4rem;
+  transition: transform 80ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  cursor: pointer;
+}
+
+.totem-btn:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+}
+
+.totem-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.totem-btn-green {
+  background: linear-gradient(180deg, rgba(0, 255, 102, 0.22) 0%, rgba(16, 185, 129, 0.16) 100%);
+  color: var(--t-green);
+  border-color: var(--t-green);
+  box-shadow: 0 0 18px rgba(0, 255, 102, 0.28), inset 0 -3px 0 rgba(0, 255, 102, 0.35);
+}
+
+.totem-btn-green:hover:not(:disabled) {
+  background: rgba(0, 255, 102, 0.28);
+  box-shadow: 0 0 28px rgba(0, 255, 102, 0.42);
+}
+
+.totem-btn-solid-green {
+  background: var(--t-green);
+  color: #031209;
+  border-color: #a7ffcb;
+  box-shadow: 0 0 24px rgba(0, 255, 102, 0.45), inset 0 -4px 0 rgba(0, 90, 35, 0.45);
+}
+
+.totem-btn-solid-green:hover:not(:disabled) {
+  background: #38ff88;
+}
+
+.totem-btn-amber {
+  background: linear-gradient(180deg, rgba(255, 176, 0, 0.24) 0%, rgba(255, 176, 0, 0.14) 100%);
+  color: var(--t-amber);
+  border-color: var(--t-amber);
+  box-shadow: 0 0 18px rgba(255, 176, 0, 0.25), inset 0 -3px 0 rgba(255, 176, 0, 0.35);
+}
+
+.totem-btn-solid-amber {
+  background: var(--t-amber);
+  color: #1c1100;
+  border-color: #ffe08a;
+  box-shadow: 0 0 24px rgba(255, 176, 0, 0.42), inset 0 -4px 0 rgba(120, 72, 0, 0.45);
+}
+
+.totem-btn-red {
+  background: rgba(255, 51, 102, 0.18);
+  color: #ff6b91;
+  border-color: var(--t-red);
+  box-shadow: 0 0 16px rgba(255, 51, 102, 0.24);
+}
+
+.totem-btn-ghost {
+  background: rgba(12, 30, 21, 0.85);
+  color: var(--t-text-muted);
+  border-color: rgba(124, 184, 151, 0.45);
+}
+
+.totem-btn-ghost:hover:not(:disabled) {
+  color: var(--t-green);
+  border-color: var(--t-green);
+}
+
+/* Teclas de teclado táctil / numpad */
+.totem-key {
+  touch-action: manipulation;
+  min-height: 70px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #0d2418 0%, #07160e 100%);
+  border: 2px solid rgba(0, 255, 102, 0.4);
+  color: var(--t-text);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.55), 0 0 10px rgba(0, 255, 102, 0.08);
+  transition: transform 60ms ease, border-color 100ms ease, background-color 100ms ease;
+  cursor: pointer;
+}
+
+.totem-key:active:not(:disabled) {
+  transform: translateY(3px);
+  background: rgba(0, 255, 102, 0.22);
+  border-color: var(--t-green);
+  box-shadow: 0 0 16px rgba(0, 255, 102, 0.35);
+}
+
+/* Display LED / Input táctil */
+.totem-led-display {
+  background: #020805;
+  border: 2px solid var(--t-green);
+  box-shadow: inset 0 0 20px rgba(0, 255, 102, 0.15), 0 0 14px rgba(0, 255, 102, 0.16);
+  color: var(--t-green);
+  text-shadow: 0 0 10px rgba(0, 255, 102, 0.45);
+}
+
+/* Animación de barrido láser en la mira QR */
+@keyframes totem-laser-sweep {
+  0% {
+    top: 10%;
+    opacity: 0.7;
+  }
+  50% {
+    top: 86%;
+    opacity: 1;
+  }
+  100% {
+    top: 10%;
+    opacity: 0.7;
+  }
+}
+
+@keyframes totem-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.25;
+  }
+}
+
+.totem-laser-line {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--t-green), #ffffff, var(--t-green), transparent);
+  box-shadow: 0 0 14px var(--t-green), 0 0 28px rgba(0, 255, 102, 0.6);
+  animation: totem-laser-sweep 2.4s ease-in-out infinite;
+}
+
+.totem-cursor-blink {
+  animation: totem-blink 1s steps(2, start) infinite;
+}
+
+.totem-glow-green {
+  text-shadow: 0 0 12px rgba(0, 255, 102, 0.45);
+}
+
+.totem-glow-amber {
+  text-shadow: 0 0 12px rgba(255, 176, 0, 0.45);
+}
+
+/* Scrollbar verde discreto para listas táctiles */
+.totem-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.totem-scroll::-webkit-scrollbar-track {
+  background: #040d08;
+}
+
+.totem-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 102, 0.35);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .totem-laser-line,
+  .totem-cursor-blink {
+    animation: none !important;
+  }
+  .totem-btn,
+  .totem-key {
+    transition: none !important;
+  }
+}

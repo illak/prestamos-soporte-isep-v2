@@ -426,6 +426,54 @@ function fixAreaEquipoConstraint(database) {
   console.log('Constraint area_equipo corregido.');
 }
 
+function ensureTotemConfig(database) {
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS totem_config (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      auto_responsable_it INTEGER NOT NULL DEFAULT 1,
+      default_responsable_it_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+      inactividad_segundos INTEGER NOT NULL DEFAULT 60,
+      permitir_busqueda_nombre INTEGER NOT NULL DEFAULT 1,
+      fecha_modificacion DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  const existingConfig = database.prepare('SELECT * FROM totem_config WHERE id = 1').get();
+  if (!existingConfig) {
+    let totemUser = database.prepare("SELECT id FROM usuarios WHERE mail = 'totem@isep.edu.ar'").get();
+    if (!totemUser) {
+      const soporteArea = database.prepare("SELECT id FROM areas WHERE LOWER(desc) LIKE '%soporte%' LIMIT 1").get();
+      const usuariosCols = database.pragma('table_info(usuarios)').map(c => c.name);
+      const hasAreaEquipo = usuariosCols.includes('area_equipo');
+      const existingDni = database.prepare("SELECT id FROM usuarios WHERE dni = '00000000'").get();
+
+      if (existingDni) {
+        totemUser = existingDni;
+      } else if (hasAreaEquipo) {
+        const res = database.prepare(`
+          INSERT INTO usuarios (mail, nombre, apellido, dni, area_equipo, id_area, rol, activo)
+          VALUES ('totem@isep.edu.ar', 'Tótem', 'Autoservicio', '00000000', 'Soporte IT', ?, 'soporte_it', 1)
+        `).run(soporteArea ? soporteArea.id : null);
+        totemUser = { id: res.lastInsertRowid };
+      } else {
+        const res = database.prepare(`
+          INSERT INTO usuarios (mail, nombre, apellido, dni, id_area, rol, activo)
+          VALUES ('totem@isep.edu.ar', 'Tótem', 'Autoservicio', '00000000', ?, 'soporte_it', 1)
+        `).run(soporteArea ? soporteArea.id : null);
+        totemUser = { id: res.lastInsertRowid };
+      }
+    }
+
+    const defaultIt = totemUser
+      || database.prepare("SELECT id FROM usuarios WHERE rol = 'soporte_it' AND activo = 1 ORDER BY id ASC LIMIT 1").get();
+
+    database.prepare(`
+      INSERT INTO totem_config (id, auto_responsable_it, default_responsable_it_id, inactividad_segundos, permitir_busqueda_nombre)
+      VALUES (1, 1, ?, 60, 1)
+    `).run(defaultIt ? defaultIt.id : null);
+  }
+}
+
 function initialize() {
   const database = getDb();
 
@@ -435,15 +483,18 @@ function initialize() {
   if (hasInventario) {
     fixAreaEquipoConstraint(database);
     insertDefaults(database);
+    ensureTotemConfig(database);
     console.log('Base de datos inicializada (esquema nuevo)');
   } else if (hasInsumos) {
     runMigration(database);
     insertDefaults(database);
+    ensureTotemConfig(database);
   } else {
     createSchema(database);
     insertDefaults(database);
+    ensureTotemConfig(database);
     console.log('Base de datos inicializada correctamente');
   }
 }
 
-module.exports = { getDb, initialize };
+module.exports = { getDb, initialize, ensureTotemConfig };

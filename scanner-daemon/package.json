@@ -1,0 +1,13 @@
+{
+  "name": "isep-totem-scanner-daemon",
+  "version": "1.0.0",
+  "description": "Daemon USB (Serial / evdev / stdin) para el tótem de préstamos ISEP",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test:stdin": "SCANNER_MODE=stdin node index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
