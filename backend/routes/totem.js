@@ -59,28 +59,65 @@ function normalizeScannedCode(raw) {
 function normalizeHidLayoutArtifacts(code) {
   return code
     .replace(/['´]/g, '-')
-    .replace(/[Ññ]/g, ':')
+    .replace(/[>Ññ]/g, ':')
     .replace(/¡/g, '=')
     .replace(/\?/g, '_');
+}
+
+/**
+ * Normaliza URLs HTTP/HTTPS deformadas por lectores HID con distinto layout de teclado
+ * (ej. "http>&&host>3000&autoservicio&item&14" o "httpÑ--hostÑ3000-autoservicio-item-14")
+ */
+function normalizeHidUrlArtifacts(code) {
+  if (/^https?[>:Ññ]&&/i.test(code)) {
+    return code
+      .replace(/[>Ññ]/g, ':')
+      .replace(/&/g, '/')
+      .replace(/['´]/g, '-');
+  }
+  if (/^https?[>:Ññ]--/i.test(code)) {
+    return code
+      .replace(/[>Ññ]/g, ':')
+      .replace(/-/g, '/')
+      .replace(/['´]/g, '-');
+  }
+  return code;
 }
 
 function extractLookupCandidates(rawCode) {
   const cleaned = normalizeScannedCode(rawCode);
   if (!cleaned) return { cleaned: '', exactCandidates: [], numericId: null };
 
-  const variants = new Set([cleaned, normalizeHidLayoutArtifacts(cleaned)]);
+  const variants = new Set([
+    cleaned,
+    normalizeHidLayoutArtifacts(cleaned),
+    normalizeHidUrlArtifacts(cleaned)
+  ]);
   let numericId = null;
 
   for (const variant of variants) {
-    // 1. URL directa (ej. https://.../totem/item/42 o ?code=LNV-T14-001)
-    if (/^https?:\/\//i.test(variant) || variant.startsWith('/totem')) {
+    // 1. URL directa (ej. https://.../totem/item/42, .../autoservicio/item/14 o ?code=LNV-T14-001)
+    if (
+      /^https?:\/\//i.test(variant) ||
+      variant.startsWith('/totem') ||
+      variant.startsWith('/autoservicio') ||
+      variant.startsWith('/item/')
+    ) {
       try {
         const parsed = new URL(variant.startsWith('/') ? `http://localhost${variant}` : variant);
-        const qCode = parsed.searchParams.get('code');
-        if (qCode) {
-          variants.add(qCode.trim());
+        for (const paramName of ['code', 'id', 'item']) {
+          const qVal = parsed.searchParams.get(paramName);
+          if (qVal) {
+            const trimmedVal = qVal.trim();
+            variants.add(trimmedVal);
+            if (/^\d+$/.test(trimmedVal) && numericId === null) {
+              numericId = parseInt(trimmedVal, 10);
+            }
+          }
         }
-        const pathMatch = parsed.pathname.match(/\/totem\/item\/([^/?#]+)/i);
+        const pathMatch = parsed.pathname.match(
+          /\/(?:(?:totem|autoservicio|inventario|insumos|equipo|recurso)\/)?item\/([^/?#]+)/i
+        );
         if (pathMatch && pathMatch[1]) {
           const decoded = decodeURIComponent(pathMatch[1]).trim();
           variants.add(decoded);

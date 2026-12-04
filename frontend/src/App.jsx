@@ -16,6 +16,8 @@ function App() {
       {/* Rutas del Tótem Táctil (fullscreen kiosko, sin sidebar del panel admin) */}
       <Route path="/totem" element={<TotemPage />} />
       <Route path="/totem/item/:code" element={<TotemPage />} />
+      <Route path="/autoservicio" element={<TotemPage />} />
+      <Route path="/autoservicio/item/:code" element={<TotemPage />} />
 
       {/* Rutas del Panel Administrativo */}
       <Route

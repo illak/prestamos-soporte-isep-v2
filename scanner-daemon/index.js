@@ -13,6 +13,7 @@ const readline = require('readline');
 const API_URL = (process.env.API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
 const SCANNER_MODE = (process.env.SCANNER_MODE || 'serial').toLowerCase();
 const SCANNER_DEVICE = process.env.SCANNER_DEVICE || (SCANNER_MODE === 'evdev' ? '/dev/input/event0' : '/dev/ttyACM0');
+const SCANNER_KEYMAP = (process.env.SCANNER_KEYMAP || 'us').toLowerCase();
 const TOTEM_SCANNER_SECRET = process.env.TOTEM_SCANNER_SECRET || '';
 const DEBOUNCE_MS = parseInt(process.env.DEBOUNCE_MS || '1500', 10);
 const RECONNECT_MS = parseInt(process.env.RECONNECT_MS || '3000', 10);
@@ -103,8 +104,8 @@ function startSerialMode() {
   connect();
 }
 
-// Mapa básico de keycodes Linux evdev (US/QWERTY)
-const EVDEV_KEYMAP = {
+// Mapa de keycodes Linux evdev (US/QWERTY)
+const EVDEV_KEYMAP_US = {
   2: ['1', '!'], 3: ['2', '@'], 4: ['3', '#'], 5: ['4', '$'], 6: ['5', '%'],
   7: ['6', '^'], 8: ['7', '&'], 9: ['8', '*'], 10: ['9', '('], 11: ['0', ')'],
   12: ['-', '_'], 13: ['=', '+'],
@@ -123,6 +124,22 @@ const EVDEV_KEYMAP = {
   79: ['1', '1'], 80: ['2', '2'], 81: ['3', '3'], 82: ['0', '0'],
   83: ['.', '.'], 98: ['/', '/']
 };
+
+// Mapa de keycodes Linux evdev (Español / LatAm)
+const EVDEV_KEYMAP_ES = {
+  ...EVDEV_KEYMAP_US,
+  3: ['2', '"'], 4: ['3', '·'], 5: ['4', '$'], 6: ['5', '%'],
+  7: ['6', '&'], 8: ['7', '/'], 9: ['8', '('], 10: ['9', ')'], 11: ['0', '='],
+  12: ["'", '?'], 13: ['¡', '¿'],
+  26: ['`', '^'], 27: ['+', '*'],
+  39: ['ñ', 'Ñ'], 40: ['´', '¨'], 41: ['º', 'ª'], 43: ['ç', 'Ç'],
+  51: [',', ';'], 52: ['.', ':'], 53: ['-', '_'],
+  86: ['<', '>']
+};
+
+const ACTIVE_KEYMAP = (SCANNER_KEYMAP === 'es' || SCANNER_KEYMAP === 'latam')
+  ? EVDEV_KEYMAP_ES
+  : EVDEV_KEYMAP_US;
 
 const KEY_LEFTSHIFT = 42;
 const KEY_RIGHTSHIFT = 54;
@@ -164,7 +181,7 @@ function startEvdevMode() {
       return;
     }
 
-    console.log(`[scanner-daemon] Escuchando evdev ${SCANNER_DEVICE} (${eventSize} bytes/evento)`);
+    console.log(`[scanner-daemon] Escuchando evdev ${SCANNER_DEVICE} (${eventSize} bytes/evento, keymap=${SCANNER_KEYMAP})`);
     const stream = fs.createReadStream(SCANNER_DEVICE);
 
     stream.on('data', (chunk) => {
@@ -185,8 +202,8 @@ function startEvdevMode() {
                 emitScan(buffer, 'usb-evdev');
               }
               buffer = '';
-            } else if (EVDEV_KEYMAP[keyCode]) {
-              buffer += EVDEV_KEYMAP[keyCode][shiftPressed ? 1 : 0];
+            } else if (ACTIVE_KEYMAP[keyCode]) {
+              buffer += ACTIVE_KEYMAP[keyCode][shiftPressed ? 1 : 0];
             }
           }
         }

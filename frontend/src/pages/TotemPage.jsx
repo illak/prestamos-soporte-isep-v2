@@ -212,7 +212,7 @@ export default function TotemPage() {
   };
 
   return (
-    <div className="totem-root flex flex-col p-3 sm:p-6 gap-4 sm:gap-6">
+    <div className="totem-root flex flex-col p-2.5 sm:p-3 gap-2.5">
       <TotemHeader
         sseStatus={sseStatus}
         muted={muted}
@@ -221,7 +221,7 @@ export default function TotemPage() {
         showCountdown={view !== 'IDLE' && view !== 'RESULT' && view !== 'LOADING'}
       />
 
-      <main className="flex-1 flex flex-col justify-center">
+      <main className="flex-1 min-h-0 flex flex-col justify-center overflow-y-auto totem-scroll">
         {view === 'IDLE' && (
           <TotemIdleView
             onManualLookup={handleLookupCode}

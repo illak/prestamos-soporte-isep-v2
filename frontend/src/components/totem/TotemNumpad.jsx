@@ -29,14 +29,14 @@ export default function TotemNumpad({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+    <div className="space-y-2">
+      <div className="grid grid-cols-3 gap-2">
         {DIGITS.map((d) => (
           <button
             key={d}
             type="button"
             onClick={() => handleDigit(d)}
-            className="totem-key text-2xl sm:text-3xl min-h-[72px] sm:min-h-[80px]"
+            className="totem-key text-2xl min-h-[54px] sm:min-h-[58px]"
           >
             {d}
           </button>
@@ -45,16 +45,16 @@ export default function TotemNumpad({
         <button
           type="button"
           onClick={handleClear}
-          className="totem-key text-sm sm:text-base text-[#ffb000] border-[#ffb000]/50 min-h-[72px] sm:min-h-[80px] gap-1.5"
+          className="totem-key text-xs sm:text-sm text-[#ffb000] border-[#ffb000]/50 min-h-[54px] sm:min-h-[58px] gap-1"
         >
-          <Eraser className="w-5 h-5" />
+          <Eraser className="w-4 h-4" />
           <span>LIMPIAR</span>
         </button>
 
         <button
           type="button"
           onClick={() => handleDigit('0')}
-          className="totem-key text-2xl sm:text-3xl min-h-[72px] sm:min-h-[80px]"
+          className="totem-key text-2xl min-h-[54px] sm:min-h-[58px]"
         >
           0
         </button>
@@ -62,9 +62,9 @@ export default function TotemNumpad({
         <button
           type="button"
           onClick={handleBackspace}
-          className="totem-key text-sm sm:text-base text-[#ff6b91] border-[#ff3366]/50 min-h-[72px] sm:min-h-[80px] gap-1.5"
+          className="totem-key text-xs sm:text-sm text-[#ff6b91] border-[#ff3366]/50 min-h-[54px] sm:min-h-[58px] gap-1"
         >
-          <Delete className="w-5 h-5" />
+          <Delete className="w-4 h-4" />
           <span>BORRAR</span>
         </button>
       </div>
@@ -77,9 +77,9 @@ export default function TotemNumpad({
             onSubmit();
           }}
           disabled={loading || !value.trim()}
-          className="totem-btn totem-btn-solid-green w-full text-lg sm:text-xl min-h-[72px]"
+          className="totem-btn totem-btn-solid-green w-full text-base sm:text-lg min-h-[56px]"
         >
-          <Search className="w-6 h-6" />
+          <Search className="w-5 h-5" />
           <span>{loading ? 'BUSCANDO...' : submitLabel}</span>
         </button>
       )}

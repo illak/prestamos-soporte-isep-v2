@@ -142,12 +142,12 @@ export default function TotemUserSelect({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-4">
+    <div className="w-full max-w-4xl mx-auto space-y-3">
       {/* Barra superior con equipo seleccionado */}
-      <div className="totem-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="totem-panel px-4 py-2 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-[11px] text-[#7cb897] uppercase">PRÉSTAMO EN CURSO</p>
-          <p className="totem-pixel text-sm sm:text-base text-[#00ff66]">
+          <p className="text-[10px] text-[#7cb897] uppercase">PRÉSTAMO EN CURSO</p>
+          <p className="totem-pixel text-xs sm:text-sm text-[#00ff66]">
             {item.categoria_desc} — {equipmentTitle}
           </p>
         </div>
@@ -163,29 +163,29 @@ export default function TotemUserSelect({
               onCancel();
             }
           }}
-          className="totem-btn totem-btn-ghost min-h-[52px] px-4 text-sm"
+          className="totem-btn totem-btn-ghost min-h-[44px] px-3.5 text-xs sm:text-sm"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-4 h-4" />
           <span>VOLVER</span>
         </button>
       </div>
 
       {/* PASO 1: IDENTIFICAR SOLICITANTE */}
       {step === 'user' && (
-        <div className="totem-panel totem-hud-corners p-4 sm:p-6 space-y-5">
+        <div className="totem-panel totem-hud-corners p-4 space-y-3.5">
           {allowNameSearch && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   playTap();
                   setTab('dni');
                 }}
-                className={`totem-btn min-h-[60px] text-sm sm:text-base ${
+                className={`totem-btn min-h-[48px] text-xs sm:text-sm ${
                   tab === 'dni' ? 'totem-btn-solid-green' : 'totem-btn-ghost'
                 }`}
               >
-                <CreditCard className="w-5 h-5" />
+                <CreditCard className="w-4 h-4" />
                 <span>INGRESAR DNI</span>
               </button>
               <button
@@ -194,57 +194,57 @@ export default function TotemUserSelect({
                   playTap();
                   setTab('buscar');
                 }}
-                className={`totem-btn min-h-[60px] text-sm sm:text-base ${
+                className={`totem-btn min-h-[48px] text-xs sm:text-sm ${
                   tab === 'buscar' ? 'totem-btn-solid-green' : 'totem-btn-ghost'
                 }`}
               >
-                <Users className="w-5 h-5" />
+                <Users className="w-4 h-4" />
                 <span>NOMBRE / ÁREA</span>
               </button>
             </div>
           )}
 
           {tab === 'dni' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
               {/* Columna display + resultado */}
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div>
-                  <label className="totem-pixel text-xs text-[#7cb897] block mb-2">
+                  <label className="totem-pixel text-[11px] text-[#7cb897] block mb-1.5">
                     NÚMERO DE DNI DEL SOLICITANTE
                   </label>
-                  <div className="totem-led-display px-5 py-4 rounded flex items-center justify-between min-h-[76px]">
-                    <span className="text-3xl sm:text-4xl font-bold tracking-[0.18em]">
+                  <div className="totem-led-display px-4 py-3 rounded flex items-center justify-between min-h-[62px]">
+                    <span className="text-2xl sm:text-3xl font-bold tracking-[0.16em]">
                       {dni || '________'}
                     </span>
-                    <span className="totem-cursor-blink w-3 h-8 bg-[#00ff66] inline-block" />
+                    <span className="totem-cursor-blink w-2.5 h-7 bg-[#00ff66] inline-block" />
                   </div>
                 </div>
 
                 {dniLoading && (
-                  <div className="p-4 rounded border border-[#00ff66]/40 bg-[#00ff66]/10 text-[#00ff66] text-sm totem-pixel">
+                  <div className="p-3 rounded border border-[#00ff66]/40 bg-[#00ff66]/10 text-[#00ff66] text-xs sm:text-sm totem-pixel">
                     CONSULTANDO PADRÓN DE USUARIOS...
                   </div>
                 )}
 
                 {dniError && !dniLoading && (
-                  <div className="p-4 rounded border border-[#ff3366] bg-[#ff3366]/15 text-[#ff8aa8] text-sm">
+                  <div className="p-3 rounded border border-[#ff3366] bg-[#ff3366]/15 text-[#ff8aa8] text-xs sm:text-sm">
                     {dniError}
                   </div>
                 )}
 
                 {selectedUser && (
-                  <div className="p-4 sm:p-5 rounded border-2 border-[#00ff66] bg-[#00ff66]/12 space-y-3">
+                  <div className="p-3.5 rounded border-2 border-[#00ff66] bg-[#00ff66]/12 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs text-[#7cb897]">USUARIO ENCONTRADO</p>
-                        <p className="totem-pixel text-lg sm:text-xl text-[#e6fff0] mt-0.5">
+                        <p className="text-[11px] text-[#7cb897]">USUARIO ENCONTRADO</p>
+                        <p className="totem-pixel text-base sm:text-lg text-[#e6fff0] mt-0.5">
                           {selectedUser.nombre_completo}
                         </p>
-                        <p className="text-sm text-[#00ff66] mt-1">
+                        <p className="text-xs sm:text-sm text-[#00ff66] mt-0.5">
                           DNI: {selectedUser.dni} · Área: {selectedUser.area_desc || 'Sin área'}
                         </p>
                       </div>
-                      <span className="text-xs px-2.5 py-1 rounded border border-[#00ff66]/50 bg-[#040c07] text-[#00ff66]">
+                      <span className="text-[11px] px-2 py-0.5 rounded border border-[#00ff66]/50 bg-[#040c07] text-[#00ff66] shrink-0">
                         {selectedUser.prestamos_activos_count} activo(s)
                       </span>
                     </div>
@@ -255,9 +255,9 @@ export default function TotemUserSelect({
                         playTap();
                         proceedAfterUser(selectedUser);
                       }}
-                      className="totem-btn totem-btn-solid-green w-full min-h-[72px] text-lg"
+                      className="totem-btn totem-btn-solid-green w-full min-h-[56px] text-sm sm:text-base"
                     >
-                      <CheckCircle2 className="w-6 h-6" />
+                      <CheckCircle2 className="w-5 h-5" />
                       <span>CONTINUAR CON ESTE USUARIO</span>
                     </button>
                   </div>
@@ -278,55 +278,52 @@ export default function TotemUserSelect({
           )}
 
           {tab === 'buscar' && allowNameSearch && (
-            <div className="space-y-4">
-              {/* Filtro por chips de Área */}
-              <div>
-                <p className="text-xs text-[#7cb897] mb-2">FILTRAR POR ÁREA:</p>
-                <div className="flex flex-wrap gap-2">
+            <div className="space-y-3">
+              {/* Filtro por chips de Área en una sola fila con scroll horizontal */}
+              <div className="flex items-center gap-2 overflow-x-auto flex-nowrap pb-1 totem-scroll">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTap();
+                    setSelectedAreaId('');
+                  }}
+                  className={`px-3 py-1.5 rounded border text-xs font-bold whitespace-nowrap shrink-0 transition ${
+                    selectedAreaId === ''
+                      ? 'border-[#00ff66] bg-[#00ff66] text-[#031209]'
+                      : 'border-[#00ff66]/35 bg-[#040c07] text-[#7cb897]'
+                  }`}
+                >
+                  TODAS LAS ÁREAS
+                </button>
+                {areas.map((area) => (
                   <button
+                    key={area.id}
                     type="button"
                     onClick={() => {
                       playTap();
-                      setSelectedAreaId('');
+                      setSelectedAreaId(String(area.id));
                     }}
-                    className={`px-3.5 py-2.5 rounded border text-xs sm:text-sm font-bold transition ${
-                      selectedAreaId === ''
+                    className={`px-3 py-1.5 rounded border text-xs font-bold whitespace-nowrap shrink-0 transition ${
+                      selectedAreaId === String(area.id)
                         ? 'border-[#00ff66] bg-[#00ff66] text-[#031209]'
-                        : 'border-[#00ff66]/35 bg-[#040c07] text-[#7cb897]'
+                        : 'border-[#00ff66]/35 bg-[#040c07] text-[#e6fff0]'
                     }`}
                   >
-                    TODAS LAS ÁREAS
+                    {area.desc}
                   </button>
-                  {areas.map((area) => (
-                    <button
-                      key={area.id}
-                      type="button"
-                      onClick={() => {
-                        playTap();
-                        setSelectedAreaId(String(area.id));
-                      }}
-                      className={`px-3.5 py-2.5 rounded border text-xs sm:text-sm font-bold transition ${
-                        selectedAreaId === String(area.id)
-                          ? 'border-[#00ff66] bg-[#00ff66] text-[#031209]'
-                          : 'border-[#00ff66]/35 bg-[#040c07] text-[#e6fff0]'
-                      }`}
-                    >
-                      {area.desc}
-                    </button>
-                  ))}
-                </div>
+                ))}
               </div>
 
               {/* Campo de búsqueda + botón teclado táctil */}
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <div className="relative flex-1">
-                  <Search className="w-5 h-5 text-[#00ff66] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#00ff66] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchText}
                     onChange={(e) => setSearchText(e.target.value)}
                     placeholder="Buscar por nombre, apellido o DNI..."
-                    className="totem-led-display w-full pl-12 pr-4 py-3.5 rounded text-lg focus:outline-none"
+                    className="totem-led-display w-full pl-10 pr-4 py-2.5 rounded text-base focus:outline-none"
                     autoComplete="off"
                   />
                 </div>
@@ -336,11 +333,11 @@ export default function TotemUserSelect({
                     playTap();
                     setShowKeyboard((v) => !v);
                   }}
-                  className={`totem-btn min-h-[58px] px-5 text-sm ${
+                  className={`totem-btn min-h-[48px] px-4 text-xs sm:text-sm ${
                     showKeyboard ? 'totem-btn-solid-green' : 'totem-btn-green'
                   }`}
                 >
-                  <Keyboard className="w-5 h-5" />
+                  <Keyboard className="w-4 h-4" />
                   <span>{showKeyboard ? 'OCULTAR TECLADO' : 'TECLADO TÁCTIL'}</span>
                 </button>
               </div>
@@ -355,13 +352,17 @@ export default function TotemUserSelect({
               )}
 
               {/* Lista de usuarios táctil */}
-              <div className="max-h-[340px] overflow-y-auto totem-scroll grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1">
+              <div
+                className={`${
+                  showKeyboard ? 'max-h-[115px]' : 'max-h-[250px]'
+                } overflow-y-auto totem-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-1`}
+              >
                 {searchLoading ? (
-                  <p className="col-span-full text-center py-6 text-[#00ff66] totem-pixel text-sm">
+                  <p className="col-span-full text-center py-4 text-[#00ff66] totem-pixel text-xs sm:text-sm">
                     BUSCANDO USUARIOS...
                   </p>
                 ) : searchResults.length === 0 ? (
-                  <p className="col-span-full text-center py-6 text-[#7cb897]">
+                  <p className="col-span-full text-center py-4 text-sm text-[#7cb897]">
                     No se encontraron usuarios con esos criterios.
                   </p>
                 ) : (
@@ -373,17 +374,17 @@ export default function TotemUserSelect({
                         playTap();
                         proceedAfterUser(user);
                       }}
-                      className="text-left p-4 rounded border-2 border-[#00ff66]/40 bg-[#040c07] hover:border-[#00ff66] hover:bg-[#00ff66]/10 active:scale-[0.99] transition flex items-center justify-between gap-3 min-h-[76px]"
+                      className="text-left p-3 rounded border-2 border-[#00ff66]/40 bg-[#040c07] hover:border-[#00ff66] hover:bg-[#00ff66]/10 active:scale-[0.99] transition flex items-center justify-between gap-2 min-h-[60px]"
                     >
                       <div className="min-w-0">
-                        <p className="font-bold text-base sm:text-lg text-[#e6fff0] truncate">
+                        <p className="font-bold text-sm sm:text-base text-[#e6fff0] truncate">
                           {user.nombre_completo}
                         </p>
-                        <p className="text-xs text-[#7cb897] truncate">
+                        <p className="text-[11px] text-[#7cb897] truncate">
                           DNI: {user.dni} · {user.area_desc || 'Sin área'}
                         </p>
                       </div>
-                      <span className="text-xs px-2 py-1 rounded border border-[#00ff66]/40 text-[#00ff66] shrink-0">
+                      <span className="text-[11px] px-2 py-1 rounded border border-[#00ff66]/40 text-[#00ff66] shrink-0">
                         ELEGIR
                       </span>
                     </button>
@@ -397,19 +398,19 @@ export default function TotemUserSelect({
 
       {/* PASO 2 (SOLO SI AUTO_RESPONSABLE_IT = FALSE): ELEGIR RESPONSABLE IT */}
       {step === 'it' && (
-        <div className="totem-panel totem-hud-corners p-5 sm:p-7 space-y-5">
+        <div className="totem-panel totem-hud-corners p-4 space-y-3.5">
           <div>
             <p className="text-xs text-[#7cb897]">SOLICITANTE: <strong className="text-[#00ff66]">{selectedUser?.nombre_completo}</strong></p>
-            <h2 className="totem-pixel text-lg sm:text-2xl text-[#00ff66] mt-1 flex items-center gap-2">
-              <ShieldCheck className="w-6 h-6" />
+            <h2 className="totem-pixel text-base sm:text-xl text-[#00ff66] mt-0.5 flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5" />
               SELECCIONÁ EL RESPONSABLE DE SOPORTE IT
             </h2>
-            <p className="text-xs sm:text-sm text-[#7cb897] mt-1">
+            <p className="text-xs text-[#7cb897] mt-0.5">
               El modo automático está desactivado. Elegí quién autoriza el préstamo.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="max-h-[380px] overflow-y-auto totem-scroll grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pr-1">
             {soporteItList.map((it) => (
               <button
                 key={it.id}
@@ -419,11 +420,11 @@ export default function TotemUserSelect({
                   setSelectedIt(it);
                   setStep('confirm');
                 }}
-                className="totem-btn totem-btn-green min-h-[78px] justify-start text-left px-5"
+                className="totem-btn totem-btn-green min-h-[62px] justify-start text-left px-4"
               >
-                <ShieldCheck className="w-6 h-6 shrink-0" />
+                <ShieldCheck className="w-5 h-5 shrink-0" />
                 <div className="min-w-0">
-                  <p className="text-base sm:text-lg truncate">
+                  <p className="text-sm sm:text-base truncate">
                     {it.nombre} {it.apellido}
                   </p>
                   <p className="text-[11px] text-[#7cb897] font-normal normal-case truncate">
@@ -438,32 +439,32 @@ export default function TotemUserSelect({
 
       {/* PASO 3: CONFIRMACIÓN DEL PRÉSTAMO */}
       {step === 'confirm' && selectedUser && (
-        <div className="totem-panel totem-hud-corners p-5 sm:p-7 space-y-5">
-          <h2 className="totem-pixel text-lg sm:text-2xl text-[#00ff66] totem-glow-green">
+        <div className="totem-panel totem-hud-corners p-4 space-y-3">
+          <h2 className="totem-pixel text-base sm:text-xl text-[#00ff66] totem-glow-green">
             CONFIRMAR PRÉSTAMO DEL EQUIPO
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded border border-[#00ff66]/40 bg-[#040c07] space-y-1">
-              <p className="text-xs text-[#7cb897]">EQUIPO</p>
-              <p className="text-lg font-bold text-[#e6fff0]">{equipmentTitle}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="p-3 rounded border border-[#00ff66]/40 bg-[#040c07] space-y-0.5">
+              <p className="text-[11px] text-[#7cb897]">EQUIPO</p>
+              <p className="text-base font-bold text-[#e6fff0]">{equipmentTitle}</p>
               <p className="text-xs text-[#00ff66]">
                 {item.categoria_desc} · QR: {item.qr_value}
               </p>
             </div>
 
-            <div className="p-4 rounded border border-[#00ff66]/40 bg-[#040c07] space-y-1">
-              <p className="text-xs text-[#7cb897] flex items-center gap-1.5">
+            <div className="p-3 rounded border border-[#00ff66]/40 bg-[#040c07] space-y-0.5">
+              <p className="text-[11px] text-[#7cb897] flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#00ff66]" /> SOLICITANTE
               </p>
-              <p className="text-lg font-bold text-[#e6fff0]">{selectedUser.nombre_completo}</p>
+              <p className="text-base font-bold text-[#e6fff0]">{selectedUser.nombre_completo}</p>
               <p className="text-xs text-[#00ff66]">
                 DNI: {selectedUser.dni} · Área: {selectedUser.area_desc || 'Sin área'}
               </p>
             </div>
           </div>
 
-          <div className="p-3.5 rounded border border-[#00ff66]/30 bg-[#040c07]/80 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div className="p-2.5 rounded border border-[#00ff66]/30 bg-[#040c07]/80 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
             <span className="text-[#7cb897] flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#00ff66]" />
               Responsable IT asignado:
@@ -477,7 +478,7 @@ export default function TotemUserSelect({
 
           {/* Observaciones rápidas opcionales */}
           <div className="space-y-2">
-            <p className="text-xs text-[#7cb897]">OBSERVACIONES (OPCIONAL):</p>
+            <p className="text-[11px] text-[#7cb897]">OBSERVACIONES (OPCIONAL):</p>
             <div className="flex flex-wrap gap-2">
               {QUICK_LOAN_NOTES.map((chip) => {
                 const active = observaciones === chip.value && !showNoteKeyboard;
@@ -490,7 +491,7 @@ export default function TotemUserSelect({
                       setShowNoteKeyboard(false);
                       setObservaciones(chip.value);
                     }}
-                    className={`px-3.5 py-2.5 rounded border text-xs sm:text-sm font-bold transition ${
+                    className={`px-3 py-2 rounded border text-xs sm:text-sm font-bold transition ${
                       active
                         ? 'border-[#00ff66] bg-[#00ff66] text-[#031209]'
                         : 'border-[#00ff66]/35 bg-[#040c07] text-[#e6fff0]'
@@ -506,7 +507,7 @@ export default function TotemUserSelect({
                   playTap();
                   setShowNoteKeyboard((v) => !v);
                 }}
-                className={`px-3.5 py-2.5 rounded border text-xs sm:text-sm font-bold flex items-center gap-1.5 ${
+                className={`px-3 py-2 rounded border text-xs sm:text-sm font-bold flex items-center gap-1.5 ${
                   showNoteKeyboard
                     ? 'border-[#00ff66] bg-[#00ff66]/20 text-[#00ff66]'
                     : 'border-[#00ff66]/35 bg-[#040c07] text-[#7cb897]'
@@ -518,13 +519,13 @@ export default function TotemUserSelect({
             </div>
 
             {showNoteKeyboard && (
-              <div className="space-y-2 pt-1">
+              <div className="space-y-1.5 pt-1">
                 <input
                   type="text"
                   value={observaciones}
                   onChange={(e) => setObservaciones(e.target.value)}
                   placeholder="Escribí una observación..."
-                  className="totem-led-display w-full px-4 py-3 rounded text-base focus:outline-none"
+                  className="totem-led-display w-full px-3.5 py-2 rounded text-sm sm:text-base focus:outline-none"
                 />
                 <TotemKeyboard
                   value={observaciones}
@@ -543,9 +544,9 @@ export default function TotemUserSelect({
               playTap();
               handleSubmitConfirm();
             }}
-            className="totem-btn totem-btn-solid-green w-full min-h-[82px] text-xl sm:text-2xl"
+            className="totem-btn totem-btn-solid-green w-full min-h-[64px] text-lg sm:text-xl"
           >
-            <CheckCircle2 className="w-8 h-8" />
+            <CheckCircle2 className="w-6 h-6" />
             <span>{submitting ? 'REGISTRANDO PRÉSTAMO...' : 'CONFIRMAR Y RETIRAR EQUIPO'}</span>
           </button>
         </div>

@@ -20,8 +20,8 @@ ls -la /dev/input/by-id/
 # Modo Serial (por defecto)
 SCANNER_MODE=serial SCANNER_DEVICE=/dev/ttyACM0 API_URL=http://localhost:3000/api node index.js
 
-# Modo evdev (requiere pertenecer al grupo `input`)
-SCANNER_MODE=evdev SCANNER_DEVICE=/dev/input/by-id/usb-Mi_Escaner-event-kbd API_URL=http://localhost:3000/api node index.js
+# Modo evdev (requiere pertenecer al grupo `input`; agregá SCANNER_KEYMAP=es si tu pistola está en layout Español/LatAm)
+SCANNER_MODE=evdev SCANNER_KEYMAP=es SCANNER_DEVICE=/dev/input/by-id/usb-Mi_Escaner-event-kbd API_URL=http://localhost:3000/api node index.js
 
 # Modo pruebas sin hardware (escribir código y Enter)
 SCANNER_MODE=stdin API_URL=http://localhost:3000/api node index.js

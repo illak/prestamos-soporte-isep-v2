@@ -33,7 +33,7 @@ export default function TotemKeyboard({
   };
 
   return (
-    <div className="totem-panel p-2.5 sm:p-3 space-y-2 bg-[#040c07]">
+    <div className="totem-panel p-2 space-y-1.5 bg-[#040c07]">
       {ROWS.map((row, idx) => (
         <div key={idx} className="grid grid-cols-10 gap-1.5">
           {row.map((keyChar) => (
@@ -41,7 +41,7 @@ export default function TotemKeyboard({
               key={keyChar}
               type="button"
               onClick={() => pushChar(keyChar)}
-              className={`totem-key min-h-[50px] sm:min-h-[56px] text-base sm:text-lg ${
+              className={`totem-key min-h-[40px] sm:min-h-[44px] text-sm sm:text-base ${
                 idx === 3 && keyChar === '.' ? 'col-span-2' : ''
               }`}
             >
@@ -51,11 +51,11 @@ export default function TotemKeyboard({
         </div>
       ))}
 
-      <div className="grid grid-cols-12 gap-1.5 pt-1">
+      <div className="grid grid-cols-12 gap-1.5 pt-0.5">
         <button
           type="button"
           onClick={handleClear}
-          className="col-span-3 totem-key min-h-[54px] text-xs sm:text-sm text-[#ffb000] border-[#ffb000]/50 gap-1"
+          className="col-span-3 totem-key min-h-[44px] text-xs text-[#ffb000] border-[#ffb000]/50 gap-1"
         >
           <Eraser className="w-4 h-4" />
           <span>LIMPIAR</span>
@@ -64,7 +64,7 @@ export default function TotemKeyboard({
         <button
           type="button"
           onClick={() => pushChar(' ')}
-          className="col-span-4 totem-key min-h-[54px] text-xs sm:text-sm gap-1"
+          className="col-span-4 totem-key min-h-[44px] text-xs gap-1"
         >
           <Space className="w-4 h-4" />
           <span>ESPACIO</span>
@@ -73,10 +73,10 @@ export default function TotemKeyboard({
         <button
           type="button"
           onClick={handleBackspace}
-          className="col-span-2 totem-key min-h-[54px] text-xs sm:text-sm text-[#ff6b91] border-[#ff3366]/50"
+          className="col-span-2 totem-key min-h-[44px] text-xs text-[#ff6b91] border-[#ff3366]/50"
           aria-label="Borrar"
         >
-          <Delete className="w-5 h-5" />
+          <Delete className="w-4 h-4" />
         </button>
 
         <button
@@ -85,7 +85,7 @@ export default function TotemKeyboard({
             playTap();
             if (onSubmit) onSubmit();
           }}
-          className="col-span-3 totem-btn totem-btn-solid-green min-h-[54px] text-xs sm:text-sm px-2"
+          className="col-span-3 totem-btn totem-btn-solid-green min-h-[44px] text-xs px-2"
         >
           <CornerDownLeft className="w-4 h-4" />
           <span>{submitLabel}</span>

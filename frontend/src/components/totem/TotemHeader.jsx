@@ -55,29 +55,29 @@ export default function TotemHeader({
   const StatusIcon = scannerBadge.Icon;
 
   return (
-    <header className="totem-panel px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="w-11 h-11 rounded border-2 border-[#00ff66] bg-[#00ff66]/15 flex items-center justify-center shadow-[0_0_12px_rgba(0,255,102,0.3)] shrink-0">
-          <Cpu className="w-6 h-6 text-[#00ff66]" />
+    <header className="totem-panel px-3 py-2 sm:px-4 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <div className="w-9 h-9 rounded border-2 border-[#00ff66] bg-[#00ff66]/15 flex items-center justify-center shadow-[0_0_12px_rgba(0,255,102,0.3)] shrink-0">
+          <Cpu className="w-5 h-5 text-[#00ff66]" />
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="totem-pixel text-base sm:text-xl text-[#00ff66] totem-glow-green truncate">
+            <h1 className="totem-pixel text-sm sm:text-lg text-[#00ff66] totem-glow-green truncate">
               ISEP // TÓTEM IT
             </h1>
-            <span className="hidden sm:inline-block text-[11px] px-2 py-0.5 border border-[#00ff66]/40 text-[#7cb897] rounded">
+            <span className="hidden sm:inline-block text-[10px] px-1.5 py-0.5 border border-[#00ff66]/40 text-[#7cb897] rounded">
               v2.0 KIOSK
             </span>
           </div>
-          <p className="text-xs text-[#7cb897] truncate">
+          <p className="text-[11px] text-[#7cb897] truncate leading-tight">
             TERMINAL AUTOSERVICIO DE PRÉSTAMOS
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+      <div className="flex items-center gap-2 flex-wrap">
         <div
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded border text-xs font-bold totem-pixel ${scannerBadge.classes}`}
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs font-bold totem-pixel ${scannerBadge.classes}`}
           title="Estado de escucha del lector USB"
         >
           <StatusIcon className="w-4 h-4 shrink-0" />
@@ -86,14 +86,14 @@ export default function TotemHeader({
         </div>
 
         {showCountdown && typeof idleCountdown === 'number' && (
-          <div className="px-2.5 py-1.5 rounded border border-[#ffb000]/60 bg-[#ffb000]/10 text-[#ffb000] text-xs font-bold totem-pixel">
+          <div className="px-2.5 py-1 rounded border border-[#ffb000]/60 bg-[#ffb000]/10 text-[#ffb000] text-xs font-bold totem-pixel">
             RESET {idleCountdown}s
           </div>
         )}
 
-        <div className="hidden sm:flex flex-col items-end px-2 border-r border-[#00ff66]/25 pr-3">
+        <div className="hidden sm:flex flex-col items-end px-2 border-r border-[#00ff66]/25 pr-2.5">
           <span className="text-sm font-bold text-[#e6fff0] leading-none">{formattedTime}</span>
-          <span className="text-[11px] text-[#7cb897] mt-0.5">{formattedDate}</span>
+          <span className="text-[10px] text-[#7cb897] mt-0.5">{formattedDate}</span>
         </div>
 
         <button
@@ -102,21 +102,21 @@ export default function TotemHeader({
             playTap();
             onToggleMute();
           }}
-          className="p-2.5 rounded border border-[#00ff66]/40 bg-[#08140e] text-[#00ff66] hover:bg-[#00ff66]/15 active:scale-95 transition"
+          className="p-2 rounded border border-[#00ff66]/40 bg-[#08140e] text-[#00ff66] hover:bg-[#00ff66]/15 active:scale-95 transition"
           title={muted ? 'Activar sonido' : 'Silenciar sonido'}
           aria-label={muted ? 'Activar sonido' : 'Silenciar sonido'}
         >
-          {muted ? <VolumeX className="w-5 h-5 text-[#ffb000]" /> : <Volume2 className="w-5 h-5" />}
+          {muted ? <VolumeX className="w-4 h-4 text-[#ffb000]" /> : <Volume2 className="w-4 h-4" />}
         </button>
 
         <Link
           to="/totem-config"
           onClick={() => playTap()}
-          className="p-2.5 rounded border border-[#7cb897]/30 bg-[#08140e] text-[#7cb897] hover:text-[#00ff66] hover:border-[#00ff66]/60 transition"
+          className="p-2 rounded border border-[#7cb897]/30 bg-[#08140e] text-[#7cb897] hover:text-[#00ff66] hover:border-[#00ff66]/60 transition"
           title="Configuración del Tótem (Admin)"
           aria-label="Configuración del Tótem"
         >
-          <Settings className="w-5 h-5" />
+          <Settings className="w-4 h-4" />
         </Link>
       </div>
     </header>
